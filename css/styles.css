@@ -1,0 +1,269 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #05060a;
+  color: #f8fafc;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+}
+
+#game-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05060a;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body.playing-cursor-hidden #gameCanvas {
+  cursor: crosshair;
+}
+
+/* Subtle 1970s arcade CRT scanlines & vignette */
+#crt-overlay {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.22) 3px,
+      rgba(0, 0, 0, 0.22) 4px
+    ),
+    radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.arcade-panel {
+  background: rgba(5, 8, 15, 0.85);
+  border: 2px solid #39ff14;
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.22), inset 0 0 8px rgba(57, 255, 20, 0.1);
+}
+
+.arcade-modal {
+  background: #070a12;
+  border: 3px solid #39ff14;
+  box-shadow:
+    0 0 0 3px #05060a,
+    0 0 28px rgba(57, 255, 20, 0.3),
+    inset 0 0 18px rgba(34, 211, 238, 0.08);
+}
+
+.arcade-inset {
+  background: rgba(15, 23, 42, 0.72);
+  border: 2px solid #1e3a5f;
+}
+
+.capsule-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  background: #070a12;
+  border: 2px solid currentColor;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.arcade-glow-green {
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+}
+
+.hud-label {
+  font-size: 8px;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+}
+
+.hud-value {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 640px) {
+  .hud-label {
+    font-size: 9px;
+  }
+  .hud-value {
+    font-size: 13px;
+  }
+}
+
+.arcade-icon-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  background: rgba(5, 8, 15, 0.88);
+  border: 2px solid #22d3ee;
+  color: #22d3ee;
+  font-size: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease;
+}
+
+.arcade-icon-btn:hover {
+  background: rgba(34, 211, 238, 0.18);
+  color: #f8fafc;
+}
+
+.arcade-icon-btn:active {
+  transform: translateY(2px);
+}
+
+.arcade-btn-primary {
+  background: #39ff14;
+  color: #05060a;
+  border: 3px solid #a7ff99;
+  box-shadow: 0 4px 0 #15803d, 0 0 18px rgba(57, 255, 20, 0.35);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+}
+
+.arcade-btn-primary:hover {
+  background: #6bff50;
+}
+
+.arcade-btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #15803d;
+}
+
+.arcade-btn-secondary {
+  background: #0f172a;
+  color: #22d3ee;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 3px 0 #0e7490;
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+
+.arcade-btn-secondary:hover {
+  background: rgba(34, 211, 238, 0.14);
+}
+
+.arcade-btn-secondary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0e7490;
+}
+
+.mode-btn {
+  padding: 9px 6px;
+  font-size: 9px;
+  background: #0b1120;
+  color: #94a3b8;
+  border: 2px solid #334155;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.mode-btn:hover {
+  border-color: #22d3ee;
+  color: #e2e8f0;
+}
+
+.mode-btn.active {
+  background: rgba(34, 211, 238, 0.2);
+  border-color: #22d3ee;
+  color: #f8fafc;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+}
+
+/* Mobile touch controls */
+.touch-btn {
+  background: rgba(57, 255, 20, 0.18);
+  border: 2.5px solid #39ff14;
+  box-shadow: 0 4px 0 rgba(21, 128, 61, 0.9), 0 0 14px rgba(57, 255, 20, 0.25);
+  color: #39ff14;
+}
+
+.touch-btn:active,
+.touch-btn.active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(21, 128, 61, 0.9);
+  background: rgba(57, 255, 20, 0.45);
+  color: #05060a;
+}
+
+.joystick-base {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  background: rgba(10, 15, 28, 0.78);
+  border: 2.5px solid #22d3ee;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joystick-dir {
+  position: absolute;
+  font-size: 9px;
+  line-height: 1;
+  color: rgba(34, 211, 238, 0.45);
+  pointer-events: none;
+}
+
+.joystick-up { top: 9px; left: 50%; transform: translateX(-50%); }
+.joystick-down { bottom: 9px; left: 50%; transform: translateX(-50%); }
+.joystick-left { left: 9px; top: 50%; transform: translateY(-50%); }
+.joystick-right { right: 9px; top: 50%; transform: translateY(-50%); }
+
+.joystick-knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: rgba(34, 211, 238, 0.85);
+  border: 2px solid #e0f2fe;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+  pointer-events: none;
+  transition: transform 0.1s ease-out;
+}
+
+.joystick-knob.dragging {
+  transition: none;
+  background: #67e8f9;
+}
+
+#touch-controls {
+  display: none;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (hover: none) and (pointer: coarse),
+       (any-pointer: coarse) and (max-width: 1024px) {
+  #touch-controls {
+    display: flex;
+  }
+}
+
+body.touch-device #touch-controls {
+  display: flex;
+}

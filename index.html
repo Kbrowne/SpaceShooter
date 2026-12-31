@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>STAR DRIFTER — Retro Space Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Subtle CRT scanlines -->
+    <div id="crt-overlay" class="pointer-events-none fixed inset-0 z-10"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden pointer-events-none fixed top-0 left-0 right-0 px-3 py-2.5 sm:px-5 sm:py-3 flex items-start justify-between gap-2 z-20">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 arcade-panel px-3 py-2">
+        <div class="flex flex-col">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value text-[#39ff14]">000000</span>
+        </div>
+        <div class="hidden sm:flex flex-col">
+          <span class="hud-label">HI-SCORE</span>
+          <span id="hud-hiscore" class="hud-value text-[#facc15]">000000</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="hud-label">WAVE</span>
+          <span id="hud-wave" class="hud-value text-[#22d3ee]">01</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="hud-label">WEAPON</span>
+          <span id="hud-weapon" class="hud-value text-[#f43f8e]">LASER</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="hud-label">SHIPS</span>
+          <div id="hud-lives" class="flex items-center gap-1.5 pt-0.5"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="fullscreen-btn" class="arcade-icon-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <svg id="fullscreen-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+            <path d="M8 3H5v3m14-3h-3m3 0v3m0 12v3h-3M5 18v3h3"/>
+          </svg>
+        </button>
+        <button id="pause-btn" class="arcade-icon-btn" title="Pause (P / Esc)" aria-label="Pause">
+          II
+        </button>
+        <button id="mute-btn" class="arcade-icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          SFX
+        </button>
+      </div>
+    </div>
+
+    <!-- Wave / Power-up Banner -->
+    <div id="banner-toast" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-30 arcade-panel px-4 py-2 text-center">
+      <div id="banner-title" class="text-xs sm:text-sm text-[#39ff14] tracking-widest">WAVE 01</div>
+      <div id="banner-sub" class="text-[10px] text-[#facc15] mt-1"></div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="fixed bottom-4 left-0 right-0 px-4 items-end justify-between z-20 pointer-events-none">
+      <div id="joystick-zone" class="joystick-base pointer-events-auto" role="application" aria-label="Ship Thruster Joystick">
+        <span class="joystick-dir joystick-up" aria-hidden="true">▲</span>
+        <span class="joystick-dir joystick-down" aria-hidden="true">▼</span>
+        <span class="joystick-dir joystick-left" aria-hidden="true">◀</span>
+        <span class="joystick-dir joystick-right" aria-hidden="true">▶</span>
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <div class="flex gap-2.5 pointer-events-auto">
+        <button id="btn-fire" class="touch-btn w-20 h-20 text-xs flex items-center justify-center" aria-label="Fire">FIRE</button>
+      </div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/75">
+      <div class="arcade-modal p-6 sm:p-8 max-w-lg w-full text-center max-h-[94dvh] overflow-y-auto">
+        <div class="flex justify-center mb-3">
+          <canvas id="title-preview" width="260" height="72" class="w-[260px] h-[72px]"></canvas>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl text-[#39ff14] tracking-wider leading-snug mb-1 arcade-glow-green">
+          STAR DRIFTER
+        </h1>
+        <p class="text-[10px] sm:text-xs text-[#22d3ee] tracking-widest mb-5">
+          FREE-FORM RETRO SPACE ARCADE
+        </p>
+
+        <!-- Classic Space Invaders Style Score Table -->
+        <div class="arcade-inset p-3 mb-5 text-[10px] leading-relaxed">
+          <div class="text-[#facc15] mb-2 tracking-widest">= SCORE ADVANCE TABLE =</div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-left max-w-xs mx-auto">
+            <div class="text-[#f8fafc]"><span class="text-[#22d3ee]">■</span> SQUID .... 100</div>
+            <div class="text-[#f8fafc]"><span class="text-[#39ff14]">■</span> CRAB ..... 150</div>
+            <div class="text-[#f8fafc]"><span class="text-[#f43f8e]">■</span> SEEKER ... 200</div>
+            <div class="text-[#f8fafc]"><span class="text-[#ff3b5c]">■</span> SAUCER ... ???</div>
+          </div>
+        </div>
+
+        <!-- Speed Mode Selector (PegLeg homage) -->
+        <div class="mb-4">
+          <div class="text-[10px] text-[#94a3b8] mb-2 tracking-widest">GAME SPEED</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="speed-slow" class="mode-btn" data-speed="slow">SLOW</button>
+            <button id="speed-normal" class="mode-btn active" data-speed="normal">NORMAL</button>
+            <button id="speed-fast" class="mode-btn" data-speed="fast">FAST</button>
+          </div>
+        </div>
+
+        <!-- Control Mode Selector -->
+        <div class="mb-5">
+          <div class="text-[10px] text-[#94a3b8] mb-2 tracking-widest">STEERING</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="ctrl-hybrid" class="mode-btn active" data-ctrl="hybrid">MOUSE + KEYS</button>
+            <button id="ctrl-keys" class="mode-btn" data-ctrl="keys">KEYS ONLY</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button id="start-btn" class="arcade-btn-primary w-full py-3.5 text-sm sm:text-base cursor-pointer">
+            INSERT COIN / START
+          </button>
+          <button id="instructions-btn" class="arcade-btn-secondary w-full py-2.5 text-xs cursor-pointer">
+            HOW TO PLAY
+          </button>
+        </div>
+
+        <div id="title-hiscore" class="mt-4 text-[10px] text-[#facc15] tracking-widest">
+          HI-SCORE 000000
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div id="instructions-overlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/80">
+      <div class="arcade-modal p-6 sm:p-7 max-w-md w-full text-center max-h-[92dvh] overflow-y-auto">
+        <h2 class="text-lg sm:text-xl text-[#39ff14] tracking-wider mb-1 arcade-glow-green">
+          HOW TO PLAY
+        </h2>
+        <p class="text-[10px] text-[#22d3ee] mb-4">DODGE, DRIFT &amp; BLAST ALIEN RAIDERS</p>
+
+        <div class="arcade-inset p-3.5 text-left text-[10px] leading-6 text-[#e2e8f0] space-y-2 mb-4">
+          <div class="text-[#facc15] mb-1">CONTROLS</div>
+          <div><span class="text-[#39ff14]">MOUSE STEER:</span> Move cursor to drift freely across space. Hold Click to fire.</div>
+          <div><span class="text-[#39ff14]">KEYBOARD:</span> Arrow Keys or WASD to thrust &amp; drift. Hold Space / Z to fire.</div>
+          <div><span class="text-[#39ff14]">PAUSE / MUTE:</span> Press P or Esc to pause, M to toggle sound.</div>
+        </div>
+
+        <div class="arcade-inset p-3.5 text-left text-[10px] leading-6 text-[#e2e8f0] space-y-2 mb-5">
+          <div class="text-[#facc15]">FLOATING POWER-UPS</div>
+          <p class="text-[9px] leading-4 text-[#94a3b8] mb-2">
+            Destroyed enemies &amp; saucers drop floating capsules. Fly into them to collect:
+          </p>
+          <div class="flex items-center gap-2"><span class="capsule-badge" style="color:#22d3ee;border-color:#22d3ee;">T</span><span>TWIN BLASTER — Dual laser cannons</span></div>
+          <div class="flex items-center gap-2"><span class="capsule-badge" style="color:#f43f8e;border-color:#f43f8e;">S</span><span>SPREAD SHOT — 3-way fan barrage</span></div>
+          <div class="flex items-center gap-2"><span class="capsule-badge" style="color:#facc15;border-color:#facc15;">R</span><span>RAPID PULSE — High-speed repeater</span></div>
+          <div class="flex items-center gap-2"><span class="capsule-badge" style="color:#38bdf8;border-color:#38bdf8;">B</span><span>SHIELD — Absorbs 1 hit or collision</span></div>
+          <div class="flex items-center gap-2"><span class="capsule-badge" style="color:#ff3b5c;border-color:#ff3b5c;">+</span><span>1-UP — Restores a spare ship</span></div>
+        </div>
+
+        <button id="instructions-back-btn" class="arcade-btn-primary w-full py-3 text-xs cursor-pointer">
+          BACK TO TITLE
+        </button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/75">
+      <div class="arcade-modal p-6 sm:p-7 max-w-xs w-full text-center">
+        <h2 class="text-xl text-[#facc15] tracking-widest mb-2">PAUSED</h2>
+        <p class="text-[10px] text-[#94a3b8] mb-5">THRUSTERS STANDBY</p>
+        <div class="flex flex-col gap-2.5">
+          <button id="resume-btn" class="arcade-btn-primary w-full py-3 text-xs cursor-pointer">
+            RESUME
+          </button>
+          <button id="pause-restart-btn" class="arcade-btn-secondary w-full py-2.5 text-xs cursor-pointer">
+            RESTART MISSION
+          </button>
+          <button id="pause-title-btn" class="arcade-btn-secondary w-full py-2.5 text-xs cursor-pointer">
+            TITLE SCREEN
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="end-overlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/80">
+      <div class="arcade-modal p-6 sm:p-7 max-w-sm w-full text-center">
+        <h2 id="end-title" class="text-xl sm:text-2xl text-[#ff3b5c] tracking-wider mb-1">
+          GAME OVER
+        </h2>
+        <p id="end-subtitle" class="text-[10px] text-[#94a3b8] mb-5">
+          SECTOR OVERRUN BY ALIEN RAIDERS
+        </p>
+
+        <div class="arcade-inset p-4 mb-5 grid grid-cols-2 gap-3 text-center">
+          <div>
+            <div class="text-[9px] text-[#94a3b8] mb-1">SCORE</div>
+            <div id="end-score" class="text-sm text-[#39ff14]">000000</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-[#94a3b8] mb-1">HI-SCORE</div>
+            <div id="end-hiscore" class="text-sm text-[#facc15]">000000</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-[#94a3b8] mb-1">WAVE</div>
+            <div id="end-wave" class="text-sm text-[#22d3ee]">01</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-[#94a3b8] mb-1">DESTROYED</div>
+            <div id="end-kills" class="text-sm text-[#f43f8e]">0</div>
+          </div>
+        </div>
+
+        <div id="end-new-record" class="hidden text-[10px] text-[#facc15] mb-4 tracking-widest animate-pulse">
+          ★ NEW HIGH SCORE! ★
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button id="restart-btn" class="arcade-btn-primary w-full py-3 text-xs cursor-pointer">
+            PLAY AGAIN
+          </button>
+          <button id="end-title-btn" class="arcade-btn-secondary w-full py-2.5 text-xs cursor-pointer">
+            TITLE SCREEN
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/waves.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/update.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
